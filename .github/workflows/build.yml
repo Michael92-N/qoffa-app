@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: apk-build
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -51,12 +55,28 @@ jobs:
       - name: Commit the APK back to the repository
         run: |
           set -euo pipefail
+          cp build/qoffa.apk /tmp/qoffa.apk
           git config user.name "qoffa-build-bot"
           git config user.email "qoffa-build-bot@users.noreply.github.com"
+          git fetch --quiet origin main
+          git reset --hard --quiet origin/main
+          mkdir -p build
+          cp /tmp/qoffa.apk build/qoffa.apk
           git add -f build/qoffa.apk
           if git diff --cached --quiet; then
             echo "APK unchanged, nothing to commit"
-          else
-            git commit -m "Build debug APK"
-            git push
+            exit 0
           fi
+          git commit -m "Build debug APK from ${GITHUB_SHA::7}"
+          for attempt in 1 2 3 4 5; do
+            if git push origin HEAD:main; then
+              echo "APK pushed to main"
+              exit 0
+            fi
+            echo "push rejected, retrying on top of the newest main"
+            sleep 5
+            git fetch --quiet origin main
+            git reset --soft origin/main
+          done
+          echo "could not push the APK" >&2
+          exit 1
