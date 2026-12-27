@@ -1,4 +1,4 @@
-name: Build debug APK
+name: Build APK
 
 on:
   push:
@@ -42,14 +42,27 @@ jobs:
           fi
           file app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
 
-      - name: Build debug APK
-        run: gradle --no-daemon --stacktrace assembleDebug
+      - name: Ensure a debug keystore exists
+        run: |
+          set -euo pipefail
+          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+            mkdir -p "$HOME/.android"
+            keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" \
+              -storepass android -alias androiddebugkey -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
 
-      - name: Publish APK at build/qoffa.apk
+      - name: Build debug and release APKs
+        run: gradle --no-daemon --stacktrace assembleDebug assembleRelease
+
+      - name: Publish the release APK at build/qoffa.apk
         run: |
           set -euo pipefail
           mkdir -p build
-          cp app/build/outputs/apk/debug/app-debug.apk build/qoffa.apk
+          cp app/build/outputs/apk/release/app-release.apk build/qoffa.apk
+          echo "debug APK:   $(stat -c%s app/build/outputs/apk/debug/app-debug.apk) bytes"
+          echo "release APK: $(stat -c%s build/qoffa.apk) bytes"
           ls -l build/qoffa.apk
 
       - name: Commit the APK back to the repository
@@ -67,7 +80,7 @@ jobs:
             echo "APK unchanged, nothing to commit"
             exit 0
           fi
-          git commit -m "Build debug APK from ${GITHUB_SHA::7}"
+          git commit -m "Build release APK from ${GITHUB_SHA::7}"
           for attempt in 1 2 3 4 5; do
             if git push origin HEAD:main; then
               echo "APK pushed to main"
