@@ -2,6 +2,8 @@ plugins {
     id 'com.android.application'
 }
 
+def keystorePath = System.getenv('QOFFA_KEYSTORE')
+
 android {
     namespace 'dev.qoffa.app'
     compileSdk 34
@@ -14,14 +16,29 @@ android {
         versionName '1.0'
     }
 
+    if (keystorePath) {
+        signingConfigs {
+            release {
+                storeFile file(keystorePath)
+                storeType 'JKS'
+                storePassword System.getenv('QOFFA_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('QOFFA_KEY_ALIAS') ?: 'qoffa'
+                keyPassword System.getenv('QOFFA_KEY_PASSWORD') ?: System.getenv('QOFFA_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            // Signed with the debug key so the APK still sideloads without a
-            // real keystore. A Google Play upload would need an upload key.
-            signingConfig signingConfigs.debug
+            // CI decodes the fixed release keystore from the repository secrets and
+            // points QOFFA_KEYSTORE at it. Without that variable the release APK is
+            // left unsigned, which is what a local build without the key gets.
+            if (keystorePath) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 
