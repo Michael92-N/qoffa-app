@@ -28,6 +28,14 @@ https://raw.githubusercontent.com/Michael92-N/qoffa-app/main/build/qoffa.apk
 ## البناء
 
 الـ APK بيتبني أوتوماتيك على GitHub Actions مع كل push على `main`،
-وبيتحفظ في الريبو على المسار `build/qoffa.apk` (debug، مش موقّع للـ Play).
+وبيتحفظ في الريبو على المسار `build/qoffa.apk`.
 
-نسخة الـ release الموقّعة (keystore) محفوظة في الـ Vault لو احتجت تبني APK موقّع بعدين.
+المسار ده فيه نسخة **release**: `minifyEnabled` و `shrinkResources` شغالين
+مع `app/proguard-rules.pro`، فالملف أصغر وأسرع في الفتح من نسخة الـ debug.
+
+النسخة موقّعة بمفتاح الـ debug اللي بيطلع مع كل build (مش مفتاح حقيقي)،
+فبتتركب على الموبايل عادي بالـ sideload، لكن مش صالحة للرفع على Google Play —
+الرفع هناك محتاج upload key.
+
+ملاحظة: عشان كل build بيتوقّع بمفتاح debug جديد، لو فيه نسخة قديمة متثبتة
+على الموبايل لازم تتشال الأول قبل تركيب النسخة الجديدة.
