@@ -33,9 +33,13 @@ https://raw.githubusercontent.com/Michael92-N/qoffa-app/main/build/qoffa.apk
 المسار ده فيه نسخة **release**: `minifyEnabled` و `shrinkResources` شغالين
 مع `app/proguard-rules.pro`، فالملف أصغر وأسرع في الفتح من نسخة الـ debug.
 
-النسخة موقّعة بمفتاح الـ debug اللي بيطلع مع كل build (مش مفتاح حقيقي)،
-فبتتركب على الموبايل عادي بالـ sideload، لكن مش صالحة للرفع على Google Play —
-الرفع هناك محتاج upload key.
+النسخة موقّعة بمفتاح release ثابت (keystore) محفوظ في GitHub Actions secrets
+بتاع الريبو (`KEYSTORE_BASE64` و `KEYSTORE_PASSWORD`)، والـ workflow بيفكّه
+ويوقّع بيه وقت الـ build. يعني كل النسخ الجاية بنفس التوقيع وبتتركب فوق
+النسخة اللي قبلها من غير ما تشيلها.
 
-ملاحظة: عشان كل build بيتوقّع بمفتاح debug جديد، لو فيه نسخة قديمة متثبتة
-على الموبايل لازم تتشال الأول قبل تركيب النسخة الجديدة.
+المفتاح ده صالح للـ sideload والـ Play كمان (upload key)، بس محفوظ كمان نسخة
+منه في Drive وفي الـ Vault مع الباسورد.
+
+مهم: النسخة اللي كانت متثبتة قبل كده كانت موقّعة بمفتاح debug مختلف،
+فمحتاجة تتشال مرة واحدة بس قبل تركيب النسخة الجديدة دي.
