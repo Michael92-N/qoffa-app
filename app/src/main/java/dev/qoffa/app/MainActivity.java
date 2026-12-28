@@ -159,8 +159,15 @@ public class MainActivity extends Activity {
         int pad = dp(24);
         column.setPadding(pad, dp(32), pad, dp(32));
 
-        ImageView logo = new ImageView(this);
-        logo.setImageResource(R.mipmap.ic_launcher);
+        FrameLayout logo = new FrameLayout(this);
+        GradientDrawable logoBackground = new GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{Color.parseColor("#12B39A"), Color.parseColor("#0E977A")});
+        logoBackground.setCornerRadius(dp(20));
+        logo.setBackground(logoBackground);
+        ImageView logoMark = new ImageView(this);
+        logoMark.setImageResource(R.drawable.ic_launcher_foreground);
+        logo.addView(logoMark, matchParent());
         LinearLayout.LayoutParams logoParams = new LinearLayout.LayoutParams(dp(84), dp(84));
         column.addView(logo, logoParams);
 
