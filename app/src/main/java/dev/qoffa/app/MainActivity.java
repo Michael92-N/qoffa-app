@@ -5,7 +5,9 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
@@ -22,18 +24,21 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
 /**
  * One app, two modes, both plain WebView - no Chrome / Custom Tabs needed.
  *
- *   متجري  -> https://qoffa.meethalfway.workers.dev   (shop + cashier)
+ *   متجري  -> https://qoffa.meethalfway.workers.dev              (shop + cashier)
  *   جهازي  -> https://michael92-n.github.io/seller-tools/scan.html (personal scanner)
  *
  * Each mode has its own WebView and its own origin, so the two never share
- * storage or state.
+ * storage or state. A slim header above the page carries the mode name and the
+ * way back to the home screen, so nothing floats over the sites themselves.
  */
 public class MainActivity extends Activity {
 
@@ -49,9 +54,21 @@ public class MainActivity extends Activity {
     private static final int REQ_FILE_CHOOSER = 1001;
     private static final int REQ_CAMERA = 1002;
 
+    private boolean night;
+    private int colBg;
+    private int colSurface;
+    private int colCard;
+    private int colStroke;
+    private int colTitle;
+    private int colMuted;
+    private int colShop;
+    private int colScan;
+
+    private View homeView;
+    private View modeView;
     private FrameLayout webContainer;
-    private View chooserView;
-    private View switchButton;
+    private TextView headerTitle;
+    private TextView headerSwitch;
 
     private WebView shopWebView;
     private WebView scanWebView;
@@ -63,23 +80,18 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        loadPalette();
 
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Color.WHITE);
+        root.setBackgroundColor(colBg);
+        root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
 
-        webContainer = new FrameLayout(this);
-        webContainer.setVisibility(View.GONE);
-        root.addView(webContainer, matchParent());
+        modeView = buildModeView();
+        modeView.setVisibility(View.GONE);
+        root.addView(modeView, matchParent());
 
-        chooserView = buildChooser();
-        root.addView(chooserView, matchParent());
-
-        switchButton = buildSwitchButton();
-        switchButton.setVisibility(View.GONE);
-        FrameLayout.LayoutParams switchParams = new FrameLayout.LayoutParams(dp(44), dp(44));
-        switchParams.gravity = Gravity.CENTER_VERTICAL | Gravity.LEFT;
-        switchParams.leftMargin = dp(6);
-        root.addView(switchButton, switchParams);
+        homeView = buildHome();
+        root.addView(homeView, matchParent());
 
         setContentView(root);
 
@@ -93,15 +105,247 @@ public class MainActivity extends Activity {
         }
     }
 
-    // ---------------------------------------------------------------- modes
+    private void loadPalette() {
+        night = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES;
+        if (night) {
+            colBg = Color.parseColor("#0B1220");
+            colSurface = Color.parseColor("#0F172A");
+            colCard = Color.parseColor("#141E33");
+            colStroke = Color.parseColor("#243049");
+            colTitle = Color.parseColor("#F8FAFC");
+            colMuted = Color.parseColor("#94A3B8");
+            colShop = Color.parseColor("#34D399");
+            colScan = Color.parseColor("#38BDF8");
+        } else {
+            colBg = Color.parseColor("#F4F6FA");
+            colSurface = Color.parseColor("#FFFFFF");
+            colCard = Color.parseColor("#FFFFFF");
+            colStroke = Color.parseColor("#E2E8F0");
+            colTitle = Color.parseColor("#0F172A");
+            colMuted = Color.parseColor("#5B6B82");
+            colShop = Color.parseColor("#15803D");
+            colScan = Color.parseColor("#0369A1");
+        }
+    }
+
+    // ------------------------------------------------------------- home view
+
+    private View buildHome() {
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.setBackgroundColor(colBg);
+
+        LinearLayout column = new LinearLayout(this);
+        column.setOrientation(LinearLayout.VERTICAL);
+        column.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.CENTER_VERTICAL);
+        column.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        int pad = dp(24);
+        column.setPadding(pad, dp(32), pad, dp(32));
+
+        ImageView logo = new ImageView(this);
+        logo.setImageResource(R.mipmap.ic_launcher);
+        LinearLayout.LayoutParams logoParams = new LinearLayout.LayoutParams(dp(84), dp(84));
+        column.addView(logo, logoParams);
+
+        TextView brand = new TextView(this);
+        brand.setText("قُفّة وسِلّتي");
+        brand.setTextColor(colTitle);
+        brand.setTextSize(TypedValue.COMPLEX_UNIT_SP, 27);
+        brand.setTypeface(Typeface.DEFAULT_BOLD);
+        brand.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams brandParams = wrap();
+        brandParams.topMargin = dp(14);
+        column.addView(brand, brandParams);
+
+        TextView tagline = new TextView(this);
+        tagline.setText("متجرك وعدّتك في تطبيق واحد");
+        tagline.setTextColor(colMuted);
+        tagline.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        tagline.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams taglineParams = wrap();
+        taglineParams.topMargin = dp(6);
+        taglineParams.bottomMargin = dp(30);
+        column.addView(tagline, taglineParams);
+
+        column.addView(buildModeCard(R.drawable.ic_store, "متجري",
+                "البيع والكاشير وأسعار المتجر", colShop, new Runnable() {
+                    @Override
+                    public void run() {
+                        showMode(MODE_SHOP, null);
+                    }
+                }), cardParams());
+
+        column.addView(buildModeCard(R.drawable.ic_barcode, "جهازي",
+                "امسح الباركود واعرف السعر", colScan, new Runnable() {
+                    @Override
+                    public void run() {
+                        showMode(MODE_SCAN, null);
+                    }
+                }), cardParams());
+
+        TextView note = new TextView(this);
+        note.setText("كل وضع لوحده — بيانات المتجر وبياناتك منفصلين");
+        note.setTextColor(colMuted);
+        note.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        note.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams noteParams = wrap();
+        noteParams.topMargin = dp(26);
+        column.addView(note, noteParams);
+
+        scroll.addView(column, new ScrollView.LayoutParams(
+                ScrollView.LayoutParams.MATCH_PARENT, ScrollView.LayoutParams.WRAP_CONTENT));
+        return scroll;
+    }
+
+    private View buildModeCard(int iconRes, String title, String subtitle, final int accent,
+                               final Runnable action) {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setMinimumHeight(dp(112));
+        card.setPadding(dp(18), dp(18), dp(18), dp(18));
+        card.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(colCard);
+        background.setCornerRadius(dp(20));
+        background.setStroke(dp(1), colStroke);
+        card.setBackground(background);
+        card.setElevation(dp(night ? 0 : 2));
+        card.setClickable(true);
+        card.setFocusable(true);
+        card.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                action.run();
+            }
+        });
+
+        FrameLayout badge = new FrameLayout(this);
+        GradientDrawable badgeBackground = new GradientDrawable();
+        badgeBackground.setShape(GradientDrawable.OVAL);
+        badgeBackground.setColor(withAlpha(accent, 0.16f));
+        badge.setBackground(badgeBackground);
+
+        ImageView icon = new ImageView(this);
+        icon.setImageResource(iconRes);
+        icon.setColorFilter(accent);
+        FrameLayout.LayoutParams iconParams = new FrameLayout.LayoutParams(dp(26), dp(26));
+        iconParams.gravity = Gravity.CENTER;
+        badge.addView(icon, iconParams);
+        LinearLayout.LayoutParams badgeParams = new LinearLayout.LayoutParams(dp(54), dp(54));
+        card.addView(badge, badgeParams);
+
+        LinearLayout text = new LinearLayout(this);
+        text.setOrientation(LinearLayout.VERTICAL);
+        text.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams textParams = new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        textParams.rightMargin = dp(14);
+        textParams.leftMargin = dp(14);
+        card.addView(text, textParams);
+
+        TextView cardTitle = new TextView(this);
+        cardTitle.setText(title);
+        cardTitle.setTextColor(colTitle);
+        cardTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 21);
+        cardTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        text.addView(cardTitle, wrap());
+
+        TextView cardSubtitle = new TextView(this);
+        cardSubtitle.setText(subtitle);
+        cardSubtitle.setTextColor(colMuted);
+        cardSubtitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        LinearLayout.LayoutParams subtitleParams = wrap();
+        subtitleParams.topMargin = dp(5);
+        text.addView(cardSubtitle, subtitleParams);
+
+        TextView chevron = new TextView(this);
+        chevron.setText("‹");
+        chevron.setTextColor(colMuted);
+        chevron.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
+        chevron.setGravity(Gravity.CENTER);
+        card.addView(chevron, wrap());
+
+        return card;
+    }
+
+    // ------------------------------------------------------------- mode view
+
+    private View buildModeView() {
+        LinearLayout column = new LinearLayout(this);
+        column.setOrientation(LinearLayout.VERTICAL);
+        column.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        column.setBackgroundColor(colBg);
+
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setBackgroundColor(colSurface);
+        header.setPadding(dp(14), dp(6), dp(8), dp(6));
+        header.setMinimumHeight(dp(58));
+
+        headerTitle = new TextView(this);
+        headerTitle.setTextColor(colTitle);
+        headerTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+        headerTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        headerTitle.setGravity(Gravity.CENTER_VERTICAL | Gravity.RIGHT);
+        LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        header.addView(headerTitle, titleParams);
+
+        headerSwitch = new TextView(this);
+        headerSwitch.setText("الأوضاع  ⇄");
+        headerSwitch.setTextColor(colShop);
+        headerSwitch.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        headerSwitch.setTypeface(Typeface.DEFAULT_BOLD);
+        headerSwitch.setGravity(Gravity.CENTER);
+        headerSwitch.setPadding(dp(16), dp(10), dp(16), dp(10));
+        GradientDrawable pill = new GradientDrawable();
+        pill.setCornerRadius(dp(100));
+        pill.setColor(withAlpha(colShop, 0.14f));
+        headerSwitch.setBackground(pill);
+        headerSwitch.setClickable(true);
+        headerSwitch.setFocusable(true);
+        headerSwitch.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showChooser();
+            }
+        });
+        header.addView(headerSwitch, wrap());
+
+        column.addView(header, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        View divider = new View(this);
+        divider.setBackgroundColor(colStroke);
+        column.addView(divider, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(1)));
+
+        webContainer = new FrameLayout(this);
+        webContainer.setBackgroundColor(colSurface);
+        column.addView(webContainer, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        return column;
+    }
 
     private void showMode(int newMode, Bundle restore) {
         mode = newMode;
-        chooserView.setVisibility(View.GONE);
-        webContainer.setVisibility(View.VISIBLE);
-        switchButton.setVisibility(View.VISIBLE);
+        homeView.setVisibility(View.GONE);
+        modeView.setVisibility(View.VISIBLE);
 
-        if (newMode == MODE_SHOP) {
+        boolean shop = newMode == MODE_SHOP;
+        headerTitle.setText(shop ? "متجري" : "جهازي");
+        headerSwitch.setTextColor(shop ? colShop : colScan);
+        GradientDrawable pill = new GradientDrawable();
+        pill.setCornerRadius(dp(100));
+        pill.setColor(withAlpha(shop ? colShop : colScan, 0.14f));
+        headerSwitch.setBackground(pill);
+
+        if (shop) {
             if (scanWebView != null) {
                 scanWebView.setVisibility(View.GONE);
             }
@@ -138,9 +382,8 @@ public class MainActivity extends Activity {
 
     private void showChooser() {
         mode = MODE_NONE;
-        chooserView.setVisibility(View.VISIBLE);
-        webContainer.setVisibility(View.GONE);
-        switchButton.setVisibility(View.GONE);
+        homeView.setVisibility(View.VISIBLE);
+        modeView.setVisibility(View.GONE);
         if (shopWebView != null) {
             shopWebView.setVisibility(View.GONE);
         }
@@ -177,7 +420,7 @@ public class MainActivity extends Activity {
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
 
-        view.setBackgroundColor(Color.WHITE);
+        view.setBackgroundColor(colSurface);
         view.setWebViewClient(new AppWebViewClient(host, modeName));
         view.setWebChromeClient(new AppChromeClient());
         return view;
@@ -224,7 +467,7 @@ public class MainActivity extends Activity {
                 + "</style></head><body><div class=\"box\">"
                 + "<h1>مفيش إنترنت</h1>"
                 + "<p>اتأكد إن الموبايل متصل بالنت، وبعدين جرّب تاني. للتبديل بين الأوضاع "
-                + "دوس زرار ⇄ اللي على الشمال.</p>"
+                + "دوس «الأوضاع» فوق على الشمال.</p>"
                 + "<a href=\"" + startUrl + "\">جرّب تاني</a>"
                 + "</div></body></html>";
     }
@@ -420,117 +663,8 @@ public class MainActivity extends Activity {
 
     // ------------------------------------------------------------------ ui
 
-    private View buildChooser() {
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setGravity(Gravity.CENTER);
-        box.setBackgroundColor(Color.parseColor("#0F172A"));
-        box.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        int pad = dp(22);
-        box.setPadding(pad, pad, pad, pad);
-
-        TextView title = new TextView(this);
-        title.setText("قُفّة");
-        title.setTextColor(Color.WHITE);
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 30);
-        title.setGravity(Gravity.CENTER);
-        box.addView(title, wrap());
-
-        TextView subtitle = new TextView(this);
-        subtitle.setText("اختار الوضع");
-        subtitle.setTextColor(Color.parseColor("#94A3B8"));
-        subtitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        subtitle.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams subtitleParams = wrap();
-        subtitleParams.topMargin = dp(6);
-        subtitleParams.bottomMargin = dp(24);
-        box.addView(subtitle, subtitleParams);
-
-        box.addView(buildCard("متجري", "قُفّة — البيع والكاشير", "#22C55E", new Runnable() {
-            @Override
-            public void run() {
-                showMode(MODE_SHOP, null);
-            }
-        }), cardParams());
-
-        box.addView(buildCard("جهازي", "سِلّتي — مسح الأسعار والباركود", "#38BDF8", new Runnable() {
-            @Override
-            public void run() {
-                showMode(MODE_SCAN, null);
-            }
-        }), cardParams());
-
-        TextView note = new TextView(this);
-        note.setText("كل وضع بيفتح موقعه لوحده، وبيانات المتجر وبياناتك منفصلين.");
-        note.setTextColor(Color.parseColor("#64748B"));
-        note.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        note.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams noteParams = wrap();
-        noteParams.topMargin = dp(22);
-        box.addView(note, noteParams);
-
-        return box;
-    }
-
-    private View buildCard(String title, String subtitle, String color, final Runnable action) {
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setGravity(Gravity.CENTER);
-        card.setPadding(dp(18), dp(16), dp(18), dp(16));
-
-        GradientDrawable background = new GradientDrawable();
-        background.setColor(Color.parseColor("#1E293B"));
-        background.setCornerRadius(dp(18));
-        background.setStroke(dp(2), Color.parseColor(color));
-        card.setBackground(background);
-        card.setClickable(true);
-        card.setFocusable(true);
-        card.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                action.run();
-            }
-        });
-
-        TextView cardTitle = new TextView(this);
-        cardTitle.setText(title);
-        cardTitle.setTextColor(Color.parseColor(color));
-        cardTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
-        cardTitle.setGravity(Gravity.CENTER);
-        card.addView(cardTitle, wrap());
-
-        TextView cardSubtitle = new TextView(this);
-        cardSubtitle.setText(subtitle);
-        cardSubtitle.setTextColor(Color.parseColor("#CBD5E1"));
-        cardSubtitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        cardSubtitle.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams subtitleParams = wrap();
-        subtitleParams.topMargin = dp(4);
-        card.addView(cardSubtitle, subtitleParams);
-
-        return card;
-    }
-
-    private View buildSwitchButton() {
-        TextView button = new TextView(this);
-        button.setText("⇄");
-        button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
-        button.setTextColor(Color.WHITE);
-        button.setGravity(Gravity.CENTER);
-
-        GradientDrawable background = new GradientDrawable();
-        background.setShape(GradientDrawable.OVAL);
-        background.setColor(Color.parseColor("#0F172A"));
-        background.setStroke(dp(1), Color.parseColor("#64748B"));
-        button.setBackground(background);
-        button.setAlpha(0.55f);
-        button.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                showChooser();
-            }
-        });
-        return button;
+    private int withAlpha(int color, float alpha) {
+        return Color.argb(Math.round(255 * alpha), Color.red(color), Color.green(color), Color.blue(color));
     }
 
     private LinearLayout.LayoutParams wrap() {
