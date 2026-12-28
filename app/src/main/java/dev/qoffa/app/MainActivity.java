@@ -68,7 +68,9 @@ public class MainActivity extends Activity {
     private View modeView;
     private FrameLayout webContainer;
     private TextView headerTitle;
-    private TextView headerSwitch;
+    private LinearLayout headerSwitch;
+    private TextView headerSwitchLabel;
+    private ImageView headerSwitchIcon;
 
     private WebView shopWebView;
     private WebView scanWebView;
@@ -261,12 +263,10 @@ public class MainActivity extends Activity {
         subtitleParams.topMargin = dp(5);
         text.addView(cardSubtitle, subtitleParams);
 
-        TextView chevron = new TextView(this);
-        chevron.setText("‹");
-        chevron.setTextColor(colMuted);
-        chevron.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
-        chevron.setGravity(Gravity.CENTER);
-        card.addView(chevron, wrap());
+        ImageView chevron = new ImageView(this);
+        chevron.setImageResource(R.drawable.ic_chevron);
+        chevron.setColorFilter(colMuted);
+        card.addView(chevron, new LinearLayout.LayoutParams(dp(20), dp(20)));
 
         return card;
     }
@@ -295,13 +295,11 @@ public class MainActivity extends Activity {
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
         header.addView(headerTitle, titleParams);
 
-        headerSwitch = new TextView(this);
-        headerSwitch.setText("الأوضاع  ⇄");
-        headerSwitch.setTextColor(colShop);
-        headerSwitch.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        headerSwitch.setTypeface(Typeface.DEFAULT_BOLD);
-        headerSwitch.setGravity(Gravity.CENTER);
-        headerSwitch.setPadding(dp(16), dp(10), dp(16), dp(10));
+        headerSwitch = new LinearLayout(this);
+        headerSwitch.setOrientation(LinearLayout.HORIZONTAL);
+        headerSwitch.setGravity(Gravity.CENTER_VERTICAL);
+        headerSwitch.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        headerSwitch.setPadding(dp(14), dp(9), dp(12), dp(9));
         GradientDrawable pill = new GradientDrawable();
         pill.setCornerRadius(dp(100));
         pill.setColor(withAlpha(colShop, 0.14f));
@@ -314,6 +312,21 @@ public class MainActivity extends Activity {
                 showChooser();
             }
         });
+
+        headerSwitchLabel = new TextView(this);
+        headerSwitchLabel.setText("الأوضاع");
+        headerSwitchLabel.setTextColor(colShop);
+        headerSwitchLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        headerSwitchLabel.setTypeface(Typeface.DEFAULT_BOLD);
+        headerSwitch.addView(headerSwitchLabel, wrap());
+
+        headerSwitchIcon = new ImageView(this);
+        headerSwitchIcon.setImageResource(R.drawable.ic_chevron);
+        headerSwitchIcon.setColorFilter(colShop);
+        LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(dp(16), dp(16));
+        iconParams.leftMargin = dp(6);
+        headerSwitch.addView(headerSwitchIcon, iconParams);
+
         header.addView(headerSwitch, wrap());
 
         column.addView(header, new LinearLayout.LayoutParams(
@@ -339,10 +352,12 @@ public class MainActivity extends Activity {
 
         boolean shop = newMode == MODE_SHOP;
         headerTitle.setText(shop ? "متجري" : "جهازي");
-        headerSwitch.setTextColor(shop ? colShop : colScan);
+        int accent = shop ? colShop : colScan;
+        headerSwitchLabel.setTextColor(accent);
+        headerSwitchIcon.setColorFilter(accent);
         GradientDrawable pill = new GradientDrawable();
         pill.setCornerRadius(dp(100));
-        pill.setColor(withAlpha(shop ? colShop : colScan, 0.14f));
+        pill.setColor(withAlpha(accent, 0.14f));
         headerSwitch.setBackground(pill);
 
         if (shop) {
