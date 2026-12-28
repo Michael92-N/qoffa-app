@@ -61,8 +61,12 @@ public class MainActivity extends Activity {
     private int colStroke;
     private int colTitle;
     private int colMuted;
-    private int colShop;
-    private int colScan;
+    private int colShopFill;
+    private int colShopText;
+    private int colOnShop;
+    private int colScanFill;
+    private int colScanText;
+    private int colOnScan;
 
     private View homeView;
     private View modeView;
@@ -111,23 +115,33 @@ public class MainActivity extends Activity {
         night = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                 == Configuration.UI_MODE_NIGHT_YES;
         if (night) {
-            colBg = Color.parseColor("#0B1220");
-            colSurface = Color.parseColor("#0F172A");
-            colCard = Color.parseColor("#141E33");
-            colStroke = Color.parseColor("#243049");
-            colTitle = Color.parseColor("#F8FAFC");
-            colMuted = Color.parseColor("#94A3B8");
-            colShop = Color.parseColor("#34D399");
-            colScan = Color.parseColor("#38BDF8");
+            // Warm dark, built for these two hues rather than darkened from the light set.
+            colBg = Color.parseColor("#171310");
+            colSurface = Color.parseColor("#1C1713");
+            colCard = Color.parseColor("#221C17");
+            colStroke = Color.parseColor("#362D25");
+            colTitle = Color.parseColor("#FCF8F2");
+            colMuted = Color.parseColor("#BDAF9F");
+            colShopFill = Color.parseColor("#2DD4BF");
+            colShopText = Color.parseColor("#2DD4BF");
+            colOnShop = Color.parseColor("#04231E");
+            colScanFill = Color.parseColor("#FBBF24");
+            colScanText = Color.parseColor("#FBBF24");
+            colOnScan = Color.parseColor("#2A1A00");
         } else {
-            colBg = Color.parseColor("#F4F6FA");
+            // Bright and warm: cream paper, white cards, turquoise + amber.
+            colBg = Color.parseColor("#FFFBF2");
             colSurface = Color.parseColor("#FFFFFF");
             colCard = Color.parseColor("#FFFFFF");
-            colStroke = Color.parseColor("#E2E8F0");
-            colTitle = Color.parseColor("#0F172A");
-            colMuted = Color.parseColor("#5B6B82");
-            colShop = Color.parseColor("#15803D");
-            colScan = Color.parseColor("#0369A1");
+            colStroke = Color.parseColor("#F2E8D9");
+            colTitle = Color.parseColor("#1F1B16");
+            colMuted = Color.parseColor("#6A6157");
+            colShopFill = Color.parseColor("#0E977A");
+            colShopText = Color.parseColor("#0A6E58");
+            colOnShop = Color.parseColor("#FFFFFF");
+            colScanFill = Color.parseColor("#D9741B");
+            colScanText = Color.parseColor("#96500A");
+            colOnScan = Color.parseColor("#FFFFFF");
         }
     }
 
@@ -171,7 +185,7 @@ public class MainActivity extends Activity {
         column.addView(tagline, taglineParams);
 
         column.addView(buildModeCard(R.drawable.ic_store, "متجري",
-                "البيع والكاشير وأسعار المتجر", colShop, new Runnable() {
+                "البيع والكاشير وأسعار المتجر", colShopFill, colOnShop, colShopText, new Runnable() {
                     @Override
                     public void run() {
                         showMode(MODE_SHOP, null);
@@ -179,7 +193,7 @@ public class MainActivity extends Activity {
                 }), cardParams());
 
         column.addView(buildModeCard(R.drawable.ic_barcode, "جهازي",
-                "امسح الباركود واعرف السعر", colScan, new Runnable() {
+                "امسح الباركود واعرف السعر", colScanFill, colOnScan, colScanText, new Runnable() {
                     @Override
                     public void run() {
                         showMode(MODE_SCAN, null);
@@ -200,8 +214,8 @@ public class MainActivity extends Activity {
         return scroll;
     }
 
-    private View buildModeCard(int iconRes, String title, String subtitle, final int accent,
-                               final Runnable action) {
+    private View buildModeCard(int iconRes, String title, String subtitle,
+                               int fill, int onFill, int textColor, final Runnable action) {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.HORIZONTAL);
         card.setGravity(Gravity.CENTER_VERTICAL);
@@ -227,12 +241,12 @@ public class MainActivity extends Activity {
         FrameLayout badge = new FrameLayout(this);
         GradientDrawable badgeBackground = new GradientDrawable();
         badgeBackground.setShape(GradientDrawable.OVAL);
-        badgeBackground.setColor(withAlpha(accent, 0.16f));
+        badgeBackground.setColor(fill);
         badge.setBackground(badgeBackground);
 
         ImageView icon = new ImageView(this);
         icon.setImageResource(iconRes);
-        icon.setColorFilter(accent);
+        icon.setColorFilter(onFill);
         FrameLayout.LayoutParams iconParams = new FrameLayout.LayoutParams(dp(26), dp(26));
         iconParams.gravity = Gravity.CENTER;
         badge.addView(icon, iconParams);
@@ -250,7 +264,7 @@ public class MainActivity extends Activity {
 
         TextView cardTitle = new TextView(this);
         cardTitle.setText(title);
-        cardTitle.setTextColor(colTitle);
+        cardTitle.setTextColor(textColor);
         cardTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 21);
         cardTitle.setTypeface(Typeface.DEFAULT_BOLD);
         text.addView(cardTitle, wrap());
@@ -302,7 +316,7 @@ public class MainActivity extends Activity {
         headerSwitch.setPadding(dp(14), dp(9), dp(12), dp(9));
         GradientDrawable pill = new GradientDrawable();
         pill.setCornerRadius(dp(100));
-        pill.setColor(withAlpha(colShop, 0.14f));
+        pill.setColor(withAlpha(colShopText, 0.14f));
         headerSwitch.setBackground(pill);
         headerSwitch.setClickable(true);
         headerSwitch.setFocusable(true);
@@ -315,14 +329,14 @@ public class MainActivity extends Activity {
 
         headerSwitchLabel = new TextView(this);
         headerSwitchLabel.setText("الأوضاع");
-        headerSwitchLabel.setTextColor(colShop);
+        headerSwitchLabel.setTextColor(colShopText);
         headerSwitchLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         headerSwitchLabel.setTypeface(Typeface.DEFAULT_BOLD);
         headerSwitch.addView(headerSwitchLabel, wrap());
 
         headerSwitchIcon = new ImageView(this);
         headerSwitchIcon.setImageResource(R.drawable.ic_chevron);
-        headerSwitchIcon.setColorFilter(colShop);
+        headerSwitchIcon.setColorFilter(colShopText);
         LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(dp(16), dp(16));
         iconParams.leftMargin = dp(6);
         headerSwitch.addView(headerSwitchIcon, iconParams);
@@ -352,7 +366,7 @@ public class MainActivity extends Activity {
 
         boolean shop = newMode == MODE_SHOP;
         headerTitle.setText(shop ? "متجري" : "جهازي");
-        int accent = shop ? colShop : colScan;
+        int accent = shop ? colShopText : colScanText;
         headerSwitchLabel.setTextColor(accent);
         headerSwitchIcon.setColorFilter(accent);
         GradientDrawable pill = new GradientDrawable();
@@ -472,12 +486,12 @@ public class MainActivity extends Activity {
         return "<!doctype html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\">"
                 + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
                 + "<title>" + modeName + "</title><style>"
-                + "html,body{margin:0;height:100%;background:#0f172a;color:#f8fafc;"
+                + "html,body{margin:0;height:100%;background:#171310;color:#fcf8f2;"
                 + "font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}"
                 + "body{display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}"
                 + ".box{max-width:320px}h1{font-size:22px;margin:0 0 10px}"
-                + "p{font-size:15px;line-height:1.8;color:#cbd5e1;margin:0 0 24px}"
-                + "a{display:inline-block;background:#22c55e;color:#052e16;font-weight:700;"
+                + "p{font-size:15px;line-height:1.8;color:#bdaf9f;margin:0 0 24px}"
+                + "a{display:inline-block;background:#2dd4bf;color:#04231e;font-weight:700;"
                 + "padding:13px 30px;border-radius:999px;text-decoration:none}"
                 + "</style></head><body><div class=\"box\">"
                 + "<h1>مفيش إنترنت</h1>"
