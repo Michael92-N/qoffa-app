@@ -129,19 +129,19 @@ public class MainActivity extends Activity {
             colScanText = Color.parseColor("#FBBF24");
             colOnScan = Color.parseColor("#2A1A00");
         } else {
-            // Bright and warm: cream paper, white cards, turquoise + amber.
-            colBg = Color.parseColor("#FFFBF2");
+            // Option A - teal and saffron on cream. Exact values, do not drift.
+            colBg = Color.parseColor("#FDF8F1");
             colSurface = Color.parseColor("#FFFFFF");
             colCard = Color.parseColor("#FFFFFF");
-            colStroke = Color.parseColor("#F2E8D9");
-            colTitle = Color.parseColor("#1F1B16");
-            colMuted = Color.parseColor("#6A6157");
-            colShopFill = Color.parseColor("#0E977A");
-            colShopText = Color.parseColor("#0A6E58");
+            colStroke = Color.parseColor("#E7E6E4");
+            colTitle = Color.parseColor("#14201D");
+            colMuted = Color.parseColor("#6B6156");
+            colShopFill = Color.parseColor("#0F766E");
+            colShopText = Color.parseColor("#0B5B55");
             colOnShop = Color.parseColor("#FFFFFF");
-            colScanFill = Color.parseColor("#D9741B");
-            colScanText = Color.parseColor("#96500A");
-            colOnScan = Color.parseColor("#FFFFFF");
+            colScanFill = Color.parseColor("#EA8C1B");
+            colScanText = Color.parseColor("#9A5A08");
+            colOnScan = Color.parseColor("#14201D");
         }
     }
 
@@ -493,12 +493,12 @@ public class MainActivity extends Activity {
         return "<!doctype html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\">"
                 + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
                 + "<title>" + modeName + "</title><style>"
-                + "html,body{margin:0;height:100%;background:#171310;color:#fcf8f2;"
+                + "html,body{margin:0;height:100%;background:" + hex(colBg) + ";color:" + hex(colTitle) + ";"
                 + "font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}"
                 + "body{display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}"
                 + ".box{max-width:320px}h1{font-size:22px;margin:0 0 10px}"
-                + "p{font-size:15px;line-height:1.8;color:#bdaf9f;margin:0 0 24px}"
-                + "a{display:inline-block;background:#2dd4bf;color:#04231e;font-weight:700;"
+                + "p{font-size:15px;line-height:1.8;color:" + hex(colMuted) + ";margin:0 0 24px}"
+                + "a{display:inline-block;background:" + hex(colShopFill) + ";color:" + hex(colOnShop) + ";font-weight:700;"
                 + "padding:13px 30px;border-radius:999px;text-decoration:none}"
                 + "</style></head><body><div class=\"box\">"
                 + "<h1>مفيش إنترنت</h1>"
@@ -506,6 +506,10 @@ public class MainActivity extends Activity {
                 + "دوس «الأوضاع» فوق على الشمال.</p>"
                 + "<a href=\"" + startUrl + "\">جرّب تاني</a>"
                 + "</div></body></html>";
+    }
+
+    private static String hex(int color) {
+        return String.format("#%06X", 0xFFFFFF & color);
     }
 
     private class AppWebViewClient extends WebViewClient {
