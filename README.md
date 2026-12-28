@@ -3,8 +3,8 @@
 تطبيق واحد فيه وضعين، كل وضع بيفتح موقعه جوه WebView. مش محتاج كروم ولا أي
 متصفح تاني يكون متثبت على الموبايل.
 
-- **متجري** — قُفّة: https://qoffa.meethalfway.workers.dev (البيع والكاشير، أسعار من السيرفر، استيراد CSV)
-- **جهازي** — سِلّتي: https://michael92-n.github.io/seller-tools/scan.html (مسح الأسعار والباركود)
+- **كاشير** — قُفّة: https://qoffa.meethalfway.workers.dev (البيع والتحصيل، أسعار من السيرفر، استيراد CSV)
+- **مشتري** — سِلّتي: https://michael92-n.github.io/seller-tools/scan.html (مسح الباركود ومعرفة السعر)
 
 أول ما التطبيق يفتح بيسأل تفتح أي وضع. وجوه كل وضع فيه شريط علوي صغير فيه اسم
 الوضع وزرار «الأوضاع ⇄» بيرجّعك للشاشة الرئيسية، وزرار الرجوع في الموبايل بيرجّع
@@ -33,7 +33,7 @@ https://raw.githubusercontent.com/Michael92-N/qoffa-app/main/build/qoffa.apk
 | package id | `dev.qoffa.app` |
 | minSdk | 24 |
 | targetSdk / compileSdk | 34 |
-| الإصدار | 2.1 (versionCode 3) |
+| الإصدار | 2.5 (versionCode 7) |
 | الاتجاه | portrait |
 
 ## البناء والتوقيع
