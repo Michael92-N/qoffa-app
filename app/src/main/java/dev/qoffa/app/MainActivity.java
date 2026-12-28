@@ -33,8 +33,8 @@ import android.widget.Toast;
 /**
  * One app, two modes, both plain WebView - no Chrome / Custom Tabs needed.
  *
- *   متجري  -> https://qoffa.meethalfway.workers.dev              (shop + cashier)
- *   جهازي  -> https://michael92-n.github.io/seller-tools/scan.html (personal scanner)
+ *   كاشير  -> https://qoffa.meethalfway.workers.dev              (shop + cashier)
+ *   مشتري  -> https://michael92-n.github.io/seller-tools/scan.html (personal scanner)
  *
  * Each mode has its own WebView and its own origin, so the two never share
  * storage or state. A slim header above the page carries the mode name and the
@@ -191,16 +191,16 @@ public class MainActivity extends Activity {
         taglineParams.bottomMargin = dp(30);
         column.addView(tagline, taglineParams);
 
-        column.addView(buildModeCard(R.drawable.ic_store, "متجري",
-                "البيع والكاشير وأسعار المتجر", colShopFill, colOnShop, colShopText, new Runnable() {
+        column.addView(buildModeCard(R.drawable.ic_store, "كاشير",
+                "قُفّة — البيع والتحصيل", colShopFill, colOnShop, colShopText, new Runnable() {
                     @Override
                     public void run() {
                         showMode(MODE_SHOP, null);
                     }
                 }), cardParams());
 
-        column.addView(buildModeCard(R.drawable.ic_barcode, "جهازي",
-                "امسح الباركود واعرف السعر", colScanFill, colOnScan, colScanText, new Runnable() {
+        column.addView(buildModeCard(R.drawable.ic_barcode, "مشتري",
+                "سِلّتي — امسح الباركود واعرف السعر", colScanFill, colOnScan, colScanText, new Runnable() {
                     @Override
                     public void run() {
                         showMode(MODE_SCAN, null);
@@ -372,7 +372,7 @@ public class MainActivity extends Activity {
         modeView.setVisibility(View.VISIBLE);
 
         boolean shop = newMode == MODE_SHOP;
-        headerTitle.setText(shop ? "متجري" : "جهازي");
+        headerTitle.setText(shop ? "كاشير" : "مشتري");
         int accent = shop ? colShopText : colScanText;
         headerSwitchLabel.setTextColor(accent);
         headerSwitchIcon.setColorFilter(accent);
@@ -386,7 +386,7 @@ public class MainActivity extends Activity {
                 scanWebView.setVisibility(View.GONE);
             }
             if (shopWebView == null) {
-                shopWebView = createWebView(SHOP_HOST, "قُفّة");
+                shopWebView = createWebView(SHOP_HOST, "كاشير");
                 webContainer.addView(shopWebView, matchParent());
                 Bundle saved = restore == null ? null : restore.getBundle("shop");
                 if (saved != null) {
@@ -402,7 +402,7 @@ public class MainActivity extends Activity {
                 shopWebView.setVisibility(View.GONE);
             }
             if (scanWebView == null) {
-                scanWebView = createWebView(SCAN_HOST, "سِلّتي");
+                scanWebView = createWebView(SCAN_HOST, "مشتري");
                 webContainer.addView(scanWebView, matchParent());
                 Bundle saved = restore == null ? null : restore.getBundle("scan");
                 if (saved != null) {
@@ -502,8 +502,8 @@ public class MainActivity extends Activity {
                 + "padding:13px 30px;border-radius:999px;text-decoration:none}"
                 + "</style></head><body><div class=\"box\">"
                 + "<h1>مفيش إنترنت</h1>"
-                + "<p>اتأكد إن الموبايل متصل بالنت، وبعدين جرّب تاني. للتبديل بين الأوضاع "
-                + "دوس «الأوضاع» فوق على الشمال.</p>"
+                + "<p>وضع " + modeName + " محتاج نت. اتأكد إن الموبايل متصل، وبعدين جرّب تاني. "
+                + "للتبديل بين الأوضاع دوس «الأوضاع» فوق على الشمال.</p>"
                 + "<a href=\"" + startUrl + "\">جرّب تاني</a>"
                 + "</div></body></html>";
     }
